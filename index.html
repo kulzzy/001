@@ -1,1067 +1,1395 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#020b1b">
-<title>Kulzzy Chat</title><style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07152f">
+<title>Kulzzy Radio Chat</title>
 
-html,body{
-  margin:0;
-  padding:0;
-  width:100%;
-  height:100%;
-  height:100dvh;
-  overflow:hidden;
-  font-family:Arial,Helvetica,sans-serif;
-  background:#020b1b;
-  color:#fff
+<style>
+:root {
+    --navy:#07152f;
+    --navy2:#0d2144;
+    --gold:#d6ad54;
+    --gold2:#f4d78c;
+    --white:#ffffff;
+    --muted:#aab6cc;
+    --border:rgba(214,173,84,.22);
+    --nav-clearance:90px;
 }
 
-button,input,textarea{font:inherit}
-button{cursor:pointer;touch-action:manipulation}
-.hidden{display:none!important}
-
-#loginScreen{
-  position:fixed;
-  inset:0;
-  background:#020b1b;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  z-index:50
+* {
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
 }
 
-.loginBox{
-  width:100%;
-  max-width:430px;
-  background:#06152d;
-  border:1px solid #c9a227;
-  border-radius:20px;
-  padding:30px 22px;
-  text-align:center;
-  box-shadow:0 10px 40px #0007
+html,body {
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    font-family:Arial,Helvetica,sans-serif;
+    background:var(--navy);
+    color:var(--white);
 }
 
-.logoText{color:#ffd700;font-size:30px;font-weight:900}
-.loginTitle{font-size:22px;font-weight:800;margin:15px 0 8px}
-.loginSub{color:#b9c4d6;font-size:14px;line-height:1.5;margin-bottom:22px}
-
-#nameInput{
-  width:100%;
-  height:50px;
-  border:1px solid #43516a;
-  background:#020b1b;
-  color:#fff;
-  border-radius:12px;
-  padding:0 15px;
-  outline:none
+button,input {
+    font:inherit;
 }
 
-#nameInput:focus{border-color:#ffd700}
-
-.startBtn{
-  width:100%;
-  height:50px;
-  margin-top:13px;
-  border:0;
-  border-radius:12px;
-  background:#ffd700;
-  color:#06152d;
-  font-weight:900;
-  font-size:16px
+button {
+    cursor:pointer;
 }
 
-/* FULL SCREEN CHAT */
-#chatScreen{
-  --nav-clearance:90px;
-  --composer-height:88px;
-
-  position:fixed;
-  inset:0;
-  height:100%;
-  height:100dvh;
-  width:100%;
-  display:none;
-  flex-direction:column;
-  overflow:hidden;
-  background:#020b1b;
-  min-height:0;
-  z-index:99999
+#app {
+    width:100%;
+    height:100dvh;
+    min-height:100%;
+    position:relative;
+    overflow:hidden;
+    background:
+        radial-gradient(circle at top right,rgba(214,173,84,.10),transparent 35%),
+        linear-gradient(145deg,#07152f,#0a1b38);
 }
 
-#chatScreen.active{display:flex}
+/* LOGIN */
 
-/* HEADER */
-.chatHeader{
-  height:66px;
-  min-height:66px;
-  flex-shrink:0;
-  background:#06152d;
-  border-bottom:1px solid #263653;
-  display:flex;
-  align-items:center;
-  padding:0 14px;
-  gap:12px
+#loginScreen {
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:25px;
+    z-index:10;
+    background:
+        radial-gradient(circle at 50% 20%,rgba(214,173,84,.12),transparent 40%),
+        #07152f;
 }
 
-.headerLogo{
-  width:43px;
-  height:43px;
-  min-width:43px;
-  border-radius:50%;
-  background:#ffd700;
-  color:#06152d;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:21px;
-  font-weight:900
+.login-card {
+    width:100%;
+    max-width:420px;
+    padding:32px 24px;
+    text-align:center;
+    border:1px solid var(--border);
+    border-radius:22px;
+    background:linear-gradient(160deg,#10264b,#08152c);
+    box-shadow:0 20px 60px rgba(0,0,0,.35);
 }
 
-.headerInfo{flex:1;min-width:0}
-.headerTitle{font-size:17px;font-weight:900}
-.headerStatus{color:#7ee787;font-size:12px;margin-top:3px}
-
-.refreshBtn{
-  border:0;
-  background:transparent;
-  color:#ffd700;
-  font-size:23px;
-  padding:8px
+.logo-mark {
+    width:75px;
+    height:75px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#07152f;
+    font-size:27px;
+    font-weight:900;
+    background:linear-gradient(135deg,#f5dc9b,#b88a32);
+    box-shadow:0 0 30px rgba(214,173,84,.22);
 }
 
-/*
-  MESSAGE HISTORY:
-  Only the messages area scrolls.
-  Space is reserved for the floating composer and bottom navigation.
-*/
-#messages{
-  flex:1 1 0%;
-  min-height:0;
-  height:0;
-  margin-bottom:calc(var(--nav-clearance) + var(--composer-height));
-  overflow-y:auto;
-  overflow-x:hidden;
-  padding:14px 10px 24px;
-  -webkit-overflow-scrolling:touch;
-  overscroll-behavior-y:contain;
-  touch-action:pan-y;
-  scrollbar-width:thin;
-  scrollbar-color:#43516a #020b1b
+.login-card h1 {
+    margin:0;
+    font-size:25px;
+    letter-spacing:1px;
+    color:var(--gold2);
 }
 
-.emptyChat{
-  min-height:200px;
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  color:#9da9bc;
-  padding:30px
+.login-card .tagline {
+    margin:9px 0 28px;
+    color:var(--muted);
+    font-size:13px;
 }
 
-.emptyInner{max-width:320px}
-.emptyIcon{font-size:45px;margin-bottom:10px}
-
-.messageRow{
-  width:100%;
-  display:flex;
-  margin:8px 0;
-  flex-shrink:0
+.login-card label {
+    display:block;
+    text-align:left;
+    margin:0 0 9px;
+    color:var(--gold2);
+    font-size:13px;
 }
 
-.messageRow.user{justify-content:flex-end}
-.messageRow.admin{justify-content:flex-start}
-
-.messageBubble{
-  max-width:85%;
-  min-width:70px;
-  padding:9px 11px;
-  border-radius:14px;
-  word-break:break-word;
-  overflow-wrap:anywhere
+#nameInput {
+    width:100%;
+    height:52px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    outline:none;
+    background:#07152f;
+    color:white;
+    padding:0 15px;
+    font-size:16px;
 }
 
-.messageRow.user .messageBubble{
-  background:#075eaa;
-  border-bottom-right-radius:4px
+#nameInput:focus {
+    border-color:var(--gold);
 }
 
-.messageRow.admin .messageBubble{
-  background:#8b6d00;
-  border-bottom-left-radius:4px
+#startBtn {
+    width:100%;
+    height:52px;
+    margin-top:17px;
+    border:0;
+    border-radius:12px;
+    background:linear-gradient(135deg,#f5dc9b,#bd8e39);
+    color:#07152f;
+    font-weight:900;
+    font-size:15px;
 }
 
-.senderName{
-  font-size:11px;
-  font-weight:800;
-  margin-bottom:4px;
-  opacity:.8
+.login-note {
+    margin-top:18px;
+    color:#8998b1;
+    font-size:11px;
+    line-height:1.6;
 }
 
-.messageText{
-  font-size:15px;
-  line-height:1.42;
-  white-space:pre-wrap
+#loginError {
+    color:#ff9a9a;
+    font-size:12px;
+    margin-top:13px;
+    min-height:16px;
 }
 
-.messageTime{
-  font-size:10px;
-  opacity:.7;
-  text-align:right;
-  margin-top:5px
+/* CHAT SCREEN */
+
+#chatScreen {
+    position:absolute;
+    inset:0;
+    display:none;
+    flex-direction:column;
+    min-height:0;
 }
 
-.messageBubble img,
-.messageBubble video{
-  display:block;
-  width:100%;
-  max-width:290px;
-  max-height:350px;
-  border-radius:9px;
-  object-fit:contain;
-  background:#000
+.chat-header {
+    flex-shrink:0;
+    min-height:70px;
+    padding:env(safe-area-inset-top) 15px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    background:linear-gradient(120deg,#10264b,#07152f);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+    z-index:3;
 }
 
-.messageBubble audio{
-  display:block;
-  width:min(270px,70vw);
-  max-width:100%;
-  min-width:0;
-  margin-top:6px;
-  position:relative;
-  z-index:1
+.header-brand {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    min-width:0;
 }
 
-/* VOICE RECORDING INDICATOR */
-.recording{
-  display:none;
-  align-items:center;
-  gap:8px;
-  color:#ff6b6b;
-  font-size:13px;
-  padding:6px 10px;
-  background:#06152d;
-  flex-shrink:0
+.header-logo {
+    width:42px;
+    height:42px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    background:linear-gradient(135deg,#f5dc9b,#bd8e39);
+    color:#07152f;
+    font-weight:900;
+    font-size:16px;
 }
 
-.recording.active{
-  display:flex;
-  position:fixed;
-  left:0;
-  right:0;
-  bottom:calc(var(--nav-clearance) + var(--composer-height));
-  z-index:999998
+.header-text {
+    min-width:0;
 }
 
-.recordDot{
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:#ff3030;
-  animation:pulse 1s infinite
+.header-text h2 {
+    margin:0;
+    font-size:15px;
+    color:var(--gold2);
+    letter-spacing:.6px;
 }
 
-@keyframes pulse{50%{opacity:.2}}
-
-/*
-  FLOATING COMPOSER:
-  Fixed above the bottom navigation/audio area.
-  The height is measured automatically by JavaScript.
-*/
-.composer{
-  position:fixed;
-  left:0;
-  right:0;
-  bottom:calc(var(--nav-clearance) + env(safe-area-inset-bottom));
-  z-index:999999;
-  flex:0 0 auto;
-  width:100%;
-  background:#06152d;
-  border-top:1px solid #263653;
-  padding:12px 10px;
-  padding-bottom:max(10px,env(safe-area-inset-bottom));
-  box-shadow:0 -5px 18px #0008
+.header-text p {
+    margin:4px 0 0;
+    font-size:10px;
+    color:#aab6cc;
 }
 
-.attachPreview{
-  display:none;
-  padding:7px;
-  margin-bottom:7px;
-  background:#020b1b;
-  border:1px solid #374761;
-  border-radius:10px
+.header-actions {
+    display:flex;
+    align-items:center;
+    gap:8px;
 }
 
-.attachPreview.active{
-  display:flex;
-  align-items:center;
-  gap:8px
+.header-btn {
+    border:1px solid var(--border);
+    background:#10264b;
+    color:var(--gold2);
+    border-radius:10px;
+    min-width:40px;
+    height:40px;
+    font-size:18px;
 }
 
-.previewName{
-  flex:1;
-  overflow:hidden;
-  white-space:nowrap;
-  text-overflow:ellipsis;
-  font-size:12px
+/* MESSAGES */
+
+#messages {
+    flex:1;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    padding:16px 13px 20px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    scroll-behavior:smooth;
 }
 
-.removeFile{
-  border:0;
-  background:#b00020;
-  color:#fff;
-  width:30px;
-  height:30px;
-  border-radius:50%;
-  flex-shrink:0
+.empty-state {
+    margin:auto;
+    text-align:center;
+    color:#aab6cc;
+    font-size:13px;
+    line-height:1.8;
+    padding:25px;
 }
 
-.composerRow{
-  display:flex;
-  align-items:flex-end;
-  gap:6px;
-  width:100%
+.empty-state strong {
+    display:block;
+    color:var(--gold2);
+    font-size:17px;
+    margin-bottom:7px;
 }
 
-.iconBtn{
-  width:43px;
-  height:43px;
-  flex:0 0 43px;
-  border:0;
-  border-radius:50%;
-  background:#102443;
-  color:#ffd700;
-  font-size:20px;
-  display:flex;
-  align-items:center;
-  justify-content:center
+.message-row {
+    display:flex;
+    width:100%;
 }
 
-#messageInput{
-  flex:1 1 0%;
-  width:0;
-  min-width:0;
-  max-height:110px;
-  min-height:43px;
-  resize:none;
-  border:1px solid #40516d;
-  border-radius:13px;
-  background:#020b1b;
-  color:#fff;
-  padding:11px 12px;
-  outline:none;
-  line-height:20px;
-  overflow-y:auto
+.message-row.mine {
+    justify-content:flex-end;
 }
 
-#messageInput:focus{border-color:#ffd700}
-
-#sendBtn{
-  width:46px;
-  height:46px;
-  flex:0 0 46px;
-  border:0;
-  border-radius:50%;
-  background:#ffd700;
-  color:#06152d;
-  font-size:19px;
-  font-weight:900
+.message-row.theirs {
+    justify-content:flex-start;
 }
 
-#sendBtn:disabled{opacity:.45}
-.hiddenFile{display:none}
-
-#toast{
-  position:fixed;
-  left:50%;
-  bottom:calc(110px + var(--toast-nav-clearance, 90px));
-  transform:translateX(-50%);
-  background:#111d31;
-  border:1px solid #ffd700;
-  color:#fff;
-  padding:10px 16px;
-  border-radius:10px;
-  font-size:13px;
-  z-index:1000000;
-  display:none;
-  max-width:90%;
-  text-align:center
+.message-bubble {
+    max-width:86%;
+    min-width:90px;
+    padding:11px 13px 8px;
+    border-radius:15px;
+    overflow-wrap:anywhere;
+    box-shadow:0 3px 12px rgba(0,0,0,.15);
 }
-</style></head><body><section id="loginScreen">
-  <div class="loginBox">
-    <div class="logoText">KULZZY</div>
-    <div class="loginTitle">KULZZY CHAT</div>
-    <div class="loginSub">Chat privately with Kulzzy Radio. Enter your name to start your conversation.</div>
-    <input id="nameInput" type="text" maxlength="60" placeholder="Enter your name" autocomplete="name">
-    <button class="startBtn" id="startBtn" type="button">START CHAT</button>
-  </div>
-</section><section id="chatScreen">  <header class="chatHeader">
-    <div class="headerLogo">K</div>
-    <div class="headerInfo">
-      <div class="headerTitle">KULZZY RADIO</div>
-      <div class="headerStatus">● Online</div>
-    </div>
-    <button class="refreshBtn" id="refreshBtn" type="button" title="Refresh">↻</button>
-  </header>  <main id="messages">
-    <div class="emptyChat" id="emptyChat">
-      <div class="emptyInner">
-        <div class="emptyIcon">💬</div>
-        <div>Your private conversation with Kulzzy Radio will appear here.</div>
-      </div>
-    </div>
-  </main>  <div class="recording" id="recordingBar">
-    <span class="recordDot"></span>
-    Recording voice note...
-    <span id="recordTime">0:00</span>
-  </div>  <div class="composer" id="composer">
-    <div class="attachPreview" id="attachPreview">
-      <div class="previewName" id="previewName"></div>
-      <button class="removeFile" id="removeFile" type="button">×</button>
-    </div><div class="composerRow">
-  <button class="iconBtn" id="attachBtn" type="button" title="Attach picture or video">+</button>
-  <input id="fileInput" class="hiddenFile" type="file" accept="image/*,video/*">
-  <textarea id="messageInput" rows="1" maxlength="5000" placeholder="Type a message..."></textarea>
-  <button class="iconBtn" id="voiceBtn" type="button" title="Voice note">🎤</button>
-  <button id="sendBtn" type="button" title="Send">➤</button>
+
+.mine .message-bubble {
+    background:linear-gradient(145deg,#18365e,#102849);
+    border:1px solid rgba(214,173,84,.32);
+    border-bottom-right-radius:4px;
+}
+
+.theirs .message-bubble {
+    background:#12213b;
+    border:1px solid rgba(255,255,255,.09);
+    border-bottom-left-radius:4px;
+}
+
+.message-sender {
+    color:var(--gold2);
+    font-size:11px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+
+.message-content {
+    color:#f5f6fa;
+    font-size:14px;
+    line-height:1.5;
+    white-space:pre-wrap;
+    word-break:break-word;
+}
+
+.message-time {
+    color:#91a0b7;
+    font-size:9px;
+    text-align:right;
+    margin-top:7px;
+}
+
+.message-media {
+    display:block;
+    max-width:100%;
+    width:auto;
+    max-height:300px;
+    border-radius:10px;
+    margin-top:7px;
+    object-fit:contain;
+    background:#000;
+}
+
+.message-media.audio-player {
+    width:230px;
+    max-width:100%;
+    height:42px;
+}
+
+.broadcast-label {
+    display:inline-block;
+    color:#07152f;
+    background:linear-gradient(135deg,#f5dc9b,#bd8e39);
+    border-radius:5px;
+    padding:3px 7px;
+    font-size:9px;
+    font-weight:900;
+    margin-bottom:7px;
+}
+
+/* COMPOSER */
+
+#composerArea {
+    flex-shrink:0;
+    padding:9px 11px calc(var(--nav-clearance) + env(safe-area-inset-bottom) + 10px);
+    background:linear-gradient(180deg,rgba(7,21,47,.92),#07152f);
+    border-top:1px solid var(--border);
+    z-index:4;
+}
+
+#attachPreview {
+    display:none;
+    padding:8px 10px;
+    margin-bottom:8px;
+    border-radius:10px;
+    background:#14294a;
+    color:var(--gold2);
+    font-size:12px;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+
+#attachPreview button {
+    border:0;
+    color:white;
+    background:#803d3d;
+    border-radius:7px;
+    padding:5px 9px;
+}
+
+#recordingBar {
+    display:none;
+    padding:9px 12px;
+    margin-bottom:8px;
+    border-radius:10px;
+    color:#ffb4b4;
+    background:rgba(150,30,30,.22);
+    border:1px solid rgba(255,100,100,.25);
+    font-size:12px;
+}
+
+.composer {
+    display:flex;
+    align-items:flex-end;
+    gap:7px;
+}
+
+.composer-btn {
+    width:42px;
+    height:43px;
+    flex-shrink:0;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:#10264b;
+    color:var(--gold2);
+    font-size:19px;
+}
+
+#messageInput {
+    flex:1;
+    min-width:0;
+    min-height:43px;
+    max-height:110px;
+    resize:none;
+    outline:none;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:#10213d;
+    color:white;
+    padding:12px;
+    font-size:14px;
+    line-height:1.4;
+}
+
+#messageInput::placeholder {
+    color:#8998b1;
+}
+
+#sendBtn {
+    background:linear-gradient(135deg,#f5dc9b,#bd8e39);
+    color:#07152f;
+    border:0;
+    font-size:17px;
+    font-weight:900;
+}
+
+#sendBtn:disabled {
+    opacity:.5;
+}
+
+#toast {
+    position:absolute;
+    left:50%;
+    bottom:calc(var(--nav-clearance) + 85px + env(safe-area-inset-bottom));
+    transform:translateX(-50%);
+    z-index:20;
+    display:none;
+    max-width:90%;
+    padding:11px 16px;
+    border-radius:10px;
+    background:#162c4e;
+    color:white;
+    border:1px solid var(--border);
+    box-shadow:0 5px 20px rgba(0,0,0,.3);
+    font-size:12px;
+    text-align:center;
+}
+
+#fileInput {
+    display:none;
+}
+
+@media(max-width:380px) {
+    .message-bubble {max-width:91%}
+    .composer-btn {width:38px}
+    #composerArea {padding-left:7px;padding-right:7px}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+    <section id="loginScreen">
+        <div class="login-card">
+            <div class="logo-mark">K</div>
+            <h1>KULZZY RADIO</h1>
+            <p class="tagline">Your private connection to Kulzzy Radio</p>
+
+            <label for="nameInput">Enter Your Name</label>
+            <input
+                id="nameInput"
+                type="text"
+                maxlength="60"
+                autocomplete="name"
+                placeholder="Your name"
+            >
+
+            <button id="startBtn" type="button">START CHAT</button>
+
+            <div id="loginError"></div>
+
+            <div class="login-note">
+                Connect with Kulzzy Radio. Send messages, pictures,
+                videos and voice notes.
+            </div>
+        </div>
+    </section>
+
+    <section id="chatScreen">
+        <header class="chat-header">
+            <div class="header-brand">
+                <div class="header-logo">K</div>
+                <div class="header-text">
+                    <h2>KULZZY RADIO</h2>
+                    <p>Private Customer Chat</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button id="refreshBtn" class="header-btn" type="button" title="Refresh">↻</button>
+            </div>
+        </header>
+
+        <main id="messages">
+            <div class="empty-state">
+                <strong>Welcome to Kulzzy Radio</strong>
+                Your conversation will appear here.
+            </div>
+        </main>
+
+        <div id="composerArea">
+            <div id="recordingBar">
+                ● Recording voice note...
+                <span id="recordingTimer">00:00</span>
+            </div>
+
+            <div id="attachPreview">
+                <span id="attachName"></span>
+                <button id="removeAttachment" type="button">Remove</button>
+            </div>
+
+            <div class="composer">
+                <button id="attachBtn" class="composer-btn" type="button" title="Attach image or video">＋</button>
+
+                <input
+                    id="fileInput"
+                    type="file"
+                    accept="image/*,video/*"
+                >
+
+                <textarea
+                    id="messageInput"
+                    rows="1"
+                    maxlength="5000"
+                    placeholder="Type your message..."
+                ></textarea>
+
+                <button id="voiceBtn" class="composer-btn" type="button" title="Record voice note">🎙</button>
+
+                <button id="sendBtn" class="composer-btn" type="button" title="Send">➤</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="toast"></div>
 </div>
 
-  </div></section><div id="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-"use strict";
+<script>
+/* =========================================================
+   KULZZY RADIO CUSTOMER CHAT
+   CLOUDFLARE API + D1 + CLOUDINARY
+   ========================================================= */
 
-const SUPABASE_URL = "https://dzbceefbfousvcejoqog.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_alTxMwdBXOXVDuBg55kUBQ_-GPIohTF";
-const MEDIA_BUCKET = "participant-media";
+const API_BASE = "https://kulzzy-chat-api.donshangti2.workers.dev";
 const USER_STORAGE_KEY = "kulzzy_new_chat_user";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const POLL_INTERVAL = 5000;
 
+let savedUser = null;
 let currentUser = null;
+let authToken = null;
 let selectedFile = null;
 let mediaRecorder = null;
 let recordedChunks = [];
 let recordingStartedAt = 0;
-let recordingTimer = null;
-let refreshTimer = null;
-let lastRenderedSignature = "";
-let toastTimer = null;
+let recordingTimerInterval = null;
+let pollingInterval = null;
+let isSending = false;
+let lastMessageSignature = "";
 
-const $ = id => document.getElementById(id);
+/* ELEMENTS */
 
-const loginScreen = $("loginScreen");
-const chatScreen = $("chatScreen");
-const nameInput = $("nameInput");
-const startBtn = $("startBtn");
-const messagesBox = $("messages");
-const messageInput = $("messageInput");
-const sendBtn = $("sendBtn");
-const attachBtn = $("attachBtn");
-const fileInput = $("fileInput");
-const voiceBtn = $("voiceBtn");
-const attachPreview = $("attachPreview");
-const previewName = $("previewName");
-const removeFile = $("removeFile");
-const recordingBar = $("recordingBar");
-const recordTime = $("recordTime");
-const refreshBtn = $("refreshBtn");
-const toast = $("toast");
-const composer = $("composer");
+const loginScreen = document.getElementById("loginScreen");
+const chatScreen = document.getElementById("chatScreen");
+const nameInput = document.getElementById("nameInput");
+const startBtn = document.getElementById("startBtn");
+const loginError = document.getElementById("loginError");
+const messagesBox = document.getElementById("messages");
+const refreshBtn = document.getElementById("refreshBtn");
+const attachBtn = document.getElementById("attachBtn");
+const fileInput = document.getElementById("fileInput");
+const attachPreview = document.getElementById("attachPreview");
+const attachName = document.getElementById("attachName");
+const removeAttachment = document.getElementById("removeAttachment");
+const messageInput = document.getElementById("messageInput");
+const voiceBtn = document.getElementById("voiceBtn");
+const sendBtn = document.getElementById("sendBtn");
+const recordingBar = document.getElementById("recordingBar");
+const recordingTimer = document.getElementById("recordingTimer");
+const toastBox = document.getElementById("toast");
 
-/*
-  Automatically measure the floating composer.
-  This reserves the correct space above the bottom navigation,
-  even when the attachment preview makes the composer taller.
-*/
-function updateComposerHeight(){
-  if (!composer || !chatScreen) return;
+/* HELPERS */
 
-  const height = Math.ceil(composer.getBoundingClientRect().height);
-  chatScreen.style.setProperty("--composer-height", height + "px");
+function showToast(message, duration = 3000) {
+    toastBox.textContent = message;
+    toastBox.style.display = "block";
+
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => {
+        toastBox.style.display = "none";
+    }, duration);
 }
 
-if ("ResizeObserver" in window) {
-  const composerObserver = new ResizeObserver(updateComposerHeight);
-  composerObserver.observe(composer);
-} else {
-  window.addEventListener("resize", updateComposerHeight);
+function readSavedUser() {
+    try {
+        return JSON.parse(localStorage.getItem(USER_STORAGE_KEY) || "null");
+    } catch (error) {
+        return null;
+    }
 }
 
-window.addEventListener("resize", updateComposerHeight);
+function saveUser(data) {
+    savedUser = data;
 
-document.addEventListener("DOMContentLoaded", restoreSession);
+    try {
+        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(data));
+    } catch (error) {
+        throw new Error("Your browser could not save your chat account. Please check device storage.");
+    }
+}
 
-nameInput.addEventListener("keydown", e => {
-  if (e.key === "Enter") {
-    e.preventDefault();
-    startChat();
-  }
-});
+function generatePassword() {
+    const bytes = new Uint8Array(32);
+    crypto.getRandomValues(bytes);
 
-startBtn.addEventListener("click", startChat);
-sendBtn.addEventListener("click", sendMessage);
+    return Array.from(bytes)
+        .map(byte => byte.toString(16).padStart(2, "0"))
+        .join("");
+}
 
-messageInput.addEventListener("keydown", e => {
-  if (e.key === "Enter" && !e.shiftKey) {
-    e.preventDefault();
-    sendMessage();
-  }
-});
+function makeCustomerCode(id) {
+    return "KULZZY" + String(id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
+}
 
-messageInput.addEventListener("input", function() {
-  this.style.height = "43px";
-  this.style.height = Math.min(this.scrollHeight, 110) + "px";
-  updateComposerHeight();
-});
+async function apiFetch(path, options = {}) {
+    const headers = new Headers(options.headers || {});
 
-attachBtn.addEventListener("click", () => fileInput.click());
-removeFile.addEventListener("click", clearSelectedFile);
-voiceBtn.addEventListener("click", toggleRecording);
-
-refreshBtn.addEventListener("click", () => {
-  lastRenderedSignature = "";
-  loadMessages(true);
-});
-
-fileInput.addEventListener("change", () => {
-  const f = fileInput.files && fileInput.files[0];
-  if (!f) return;
-
-  if (f.size > 50 * 1024 * 1024) {
-    showToast("Please choose a file smaller than 50 MB.");
-    fileInput.value = "";
-    return;
-  }
-
-  if (!f.type.startsWith("image/") && !f.type.startsWith("video/")) {
-    showToast("Choose a picture or video.");
-    fileInput.value = "";
-    return;
-  }
-
-  selectedFile = f;
-  previewName.textContent = f.name;
-  attachPreview.classList.add("active");
-  updateComposerHeight();
-});
-
-/*
-  Restore the user's existing session.
-  If a saved name exists but the session is unavailable,
-  automatically start the chat using that saved name.
-*/
-async function restoreSession() {
-  let savedUser = null;
-
-  try {
-    const saved = localStorage.getItem(USER_STORAGE_KEY);
-
-    if (saved) {
-      try {
-        savedUser = JSON.parse(saved);
-        if (savedUser && savedUser.name) {
-          nameInput.value = savedUser.name;
-        }
-      } catch (e) {
-        savedUser = null;
-      }
+    if (options.body && !(options.body instanceof FormData)) {
+        headers.set("Content-Type", "application/json");
     }
 
-    const {
-      data: { session },
-      error
-    } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (session) {
-      const { data: profile, error: profileError } = await db
-        .from("chat_users")
-        .select("id,display_name,created_at")
-        .eq("id", session.user.id)
-        .maybeSingle();
-
-      if (profileError) throw profileError;
-
-      if (profile) {
-        currentUser = {
-          userId: profile.id,
-          name: profile.display_name,
-          code: "KULZZY" + profile.id.replace(/-/g, "").slice(0, 6).toUpperCase()
-        };
-
-        localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
-        openChat();
-        return;
-      }
+    if (authToken) {
+        headers.set("Authorization", "Bearer " + authToken);
     }
 
-    /*
-      No usable profile was found.
-      A previously saved name lets the user continue without
-      seeing the name-entry screen again.
-    */
-    if (savedUser && savedUser.name) {
-      nameInput.value = savedUser.name;
-      await startChat();
-      return;
+    let response;
+
+    try {
+        response = await fetch(API_BASE + path, {
+            ...options,
+            headers
+        });
+    } catch (error) {
+        throw new Error(
+            "Could not connect to Kulzzy chat server. Please check your internet connection."
+        );
     }
 
-  } catch (error) {
-    console.error(error);
-    showToast("Could not reconnect. Please check your internet connection.");
-  }
+    let data;
 
-  updateComposerHeight();
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error("The chat server returned an invalid response.");
+    }
+
+    if (!response.ok || data.ok === false) {
+        throw new Error(data.error || data.message || "The request could not be completed.");
+    }
+
+    return data;
+}
+
+/* CUSTOMER ACCOUNT */
+
+async function registerCustomer(name) {
+    const password = generatePassword();
+
+    const result = await apiFetch("/api/customer/register", {
+        method: "POST",
+        body: JSON.stringify({
+            displayName: name,
+            password: password
+        })
+    });
+
+    if (!result.customer || !result.customer.id || !result.token) {
+        throw new Error("The server did not return a valid customer account.");
+    }
+
+    const account = {
+        name: result.customer.displayName || name,
+        accountId: result.customer.id,
+        password: password,
+        token: result.token,
+        code: makeCustomerCode(result.customer.id)
+    };
+
+    saveUser(account);
+
+    return account;
+}
+
+async function loginSavedCustomer(user) {
+    const result = await apiFetch("/api/customer/login", {
+        method: "POST",
+        body: JSON.stringify({
+            accountId: user.accountId,
+            password: user.password
+        })
+    });
+
+    if (!result.token) {
+        throw new Error("Customer login did not return a valid session.");
+    }
+
+    const updated = {
+        ...user,
+        token: result.token,
+        name: result.customer?.displayName || user.name
+    };
+
+    saveUser(updated);
+
+    return updated;
 }
 
 async function startChat() {
-  const name = nameInput.value.trim();
+    const name = nameInput.value.trim();
 
-  if (!name) {
-    showToast("Please enter your name.");
-    nameInput.focus();
-    return;
-  }
-
-  startBtn.disabled = true;
-  startBtn.textContent = "CONNECTING...";
-
-  try {
-    let {
-      data: { session },
-      error: sessionError
-    } = await db.auth.getSession();
-
-    if (sessionError) throw sessionError;
-
-    if (!session) {
-      const { data, error } = await db.auth.signInAnonymously();
-      if (error) throw error;
-      session = data.session;
+    if (!name) {
+        loginError.textContent = "Please enter your name.";
+        nameInput.focus();
+        return;
     }
 
-    if (!session) throw new Error("Could not create a chat session.");
-
-    const uid = session.user.id;
-
-    const { data: existing, error: readError } = await db
-      .from("chat_users")
-      .select("id,display_name")
-      .eq("id", uid)
-      .maybeSingle();
-
-    if (readError) throw readError;
-
-    let displayName = name;
-
-    if (existing) {
-      displayName = name;
-
-      if (existing.display_name !== name) {
-        const { error } = await db
-          .from("chat_users")
-          .update({ display_name: name })
-          .eq("id", uid);
-
-        if (error) throw error;
-      }
-    } else {
-      const { error } = await db.from("chat_users").insert({
-        id: uid,
-        display_name: name
-      });
-
-      if (error) throw error;
+    if (name.length < 2) {
+        loginError.textContent = "Please enter at least two characters.";
+        return;
     }
 
-    currentUser = {
-      userId: uid,
-      name: displayName,
-      code: "KULZZY" + uid.replace(/-/g, "").slice(0, 6).toUpperCase()
-    };
+    startBtn.disabled = true;
+    startBtn.textContent = "CONNECTING...";
+    loginError.textContent = "";
 
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(currentUser));
-    openChat();
+    try {
+        let account = readSavedUser();
 
-  } catch (error) {
-    console.error(error);
-    showToast(error.message || "Could not connect to chat server.");
-  } finally {
-    startBtn.disabled = false;
-    startBtn.textContent = "START CHAT";
-  }
+        if (
+            account &&
+            account.accountId &&
+            account.password
+        ) {
+            authToken = account.token || null;
+
+            let sessionValid = false;
+
+            if (authToken) {
+                try {
+                    await apiFetch("/api/me");
+                    sessionValid = true;
+                } catch (error) {
+                    sessionValid = false;
+                }
+            }
+
+            if (!sessionValid) {
+                account = await loginSavedCustomer(account);
+            }
+
+        } else {
+            /*
+              Old Supabase customer records may contain a name
+              and old userId only. The old Supabase ID is not
+              treated as a Cloudflare account ID.
+            */
+
+            account = await registerCustomer(name);
+        }
+
+        currentUser = {
+            id: account.accountId,
+            name: account.name || name,
+            code: account.code || makeCustomerCode(account.accountId)
+        };
+
+        authToken = account.token;
+
+        openChat();
+
+    } catch (error) {
+        loginError.textContent = error.message || "Unable to start chat.";
+    } finally {
+        startBtn.disabled = false;
+        startBtn.textContent = "START CHAT";
+    }
 }
 
 function openChat() {
-  loginScreen.style.display = "none";
-  chatScreen.classList.add("active");
+    loginScreen.style.display = "none";
+    chatScreen.style.display = "flex";
 
-  updateComposerHeight();
+    loadMessages(true);
 
-  lastRenderedSignature = "";
+    clearInterval(pollingInterval);
 
-  loadMessages(true);
-
-  clearInterval(refreshTimer);
-  refreshTimer = setInterval(() => loadMessages(false), 5000);
+    pollingInterval = setInterval(() => {
+        loadMessages(false);
+    }, POLL_INTERVAL);
 }
 
-async function loadMessages(forceScroll) {
-  if (!currentUser) return;
+/* RESTORE SAVED CUSTOMER */
 
-  try {
-    const { data, error } = await db
-      .from("chat_messages")
-      .select("*")
-      .or(
-        `sender_id.eq.${currentUser.userId},recipient_id.eq.${currentUser.userId},and(sender_role.eq.admin,recipient_id.is.null)`
-      )
-      .order("created_at", { ascending: true })
-      .limit(500);
+async function restoreSession() {
+    savedUser = readSavedUser();
 
-    if (error) throw error;
+    if (savedUser && savedUser.name) {
+        nameInput.value = savedUser.name;
+    }
 
-    const list = (data || []).map(m => ({
-      id: m.id,
-      sender: m.sender_role,
-      text: m.text_content || "",
-      mediaUrl: m.media_url || "",
-      type: m.message_type,
-      timestamp: new Date(m.created_at).getTime()
-    }));
+    /*
+      Old Supabase-only records are left on the login screen.
+      The customer can press START CHAT to create a new
+      Cloudflare account using the saved display name.
+    */
 
-    renderMessages(list, !!forceScroll);
+    if (
+        !savedUser ||
+        !savedUser.accountId ||
+        !savedUser.password
+    ) {
+        return;
+    }
 
-  } catch (error) {
-    console.error("Chat read error:", error);
-    if (forceScroll) showToast("Could not load messages. Please refresh.");
-  }
+    startBtn.disabled = true;
+    startBtn.textContent = "RECONNECTING...";
+
+    try {
+        authToken = savedUser.token || null;
+
+        let valid = false;
+
+        if (authToken) {
+            try {
+                await apiFetch("/api/me");
+                valid = true;
+            } catch (error) {
+                valid = false;
+            }
+        }
+
+        if (!valid) {
+            savedUser = await loginSavedCustomer(savedUser);
+        }
+
+        authToken = savedUser.token;
+
+        currentUser = {
+            id: savedUser.accountId,
+            name: savedUser.name,
+            code: savedUser.code || makeCustomerCode(savedUser.accountId)
+        };
+
+        openChat();
+
+    } catch (error) {
+        authToken = null;
+        loginError.textContent = "Please tap START CHAT to reconnect.";
+    } finally {
+        startBtn.disabled = false;
+        startBtn.textContent = "START CHAT";
+    }
 }
 
-function renderMessages(list, forceScroll) {
-  const signature = list.map(m =>
-    `${m.id}|${m.timestamp}|${m.text}|${m.mediaUrl}`
-  ).join(",");
+/* MESSAGE LOADING */
 
-  if (signature === lastRenderedSignature && !forceScroll) return;
+async function loadMessages(forceScroll = false) {
+    if (!authToken || !currentUser) return;
 
-  const wasNearBottom =
-    messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight < 100;
+    const wasNearBottom =
+        messagesBox.scrollHeight -
+        messagesBox.scrollTop -
+        messagesBox.clientHeight < 120;
 
-  lastRenderedSignature = signature;
-  messagesBox.innerHTML = "";
+    try {
+        const result = await apiFetch("/api/messages?limit=200");
 
-  if (!list.length) {
-    const empty = document.createElement("div");
-    empty.className = "emptyChat";
-    empty.innerHTML =
-      '<div class="emptyInner"><div class="emptyIcon">💬</div><div>Your private conversation with Kulzzy Radio will appear here.</div></div>';
+        const messages = Array.isArray(result.messages)
+            ? result.messages
+            : [];
 
-    messagesBox.appendChild(empty);
-    return;
-  }
+        const signature = messages.map(message =>
+            String(message.id) + ":" + String(message.created_at)
+        ).join("|");
 
-  list.forEach(message => {
-    const row = document.createElement("div");
-    row.className = "messageRow " +
-      (message.sender === "admin" ? "admin" : "user");
+        if (signature === lastMessageSignature && !forceScroll) {
+            return;
+        }
 
-    const bubble = document.createElement("div");
-    bubble.className = "messageBubble";
+        lastMessageSignature = signature;
 
-    if (message.sender === "admin") {
-      const sender = document.createElement("div");
-      sender.className = "senderName";
-      sender.textContent = "KULZZY RADIO";
-      bubble.appendChild(sender);
+        renderMessages(messages);
+
+        if (forceScroll || wasNearBottom) {
+            scrollToBottom();
+        }
+
+    } catch (error) {
+        if (
+            error.message &&
+            error.message.toLowerCase().includes("unauthorized")
+        ) {
+            showToast("Your session has expired. Please reconnect.");
+        } else {
+            console.error("Message loading error:", error);
+        }
+    }
+}
+
+function renderMessages(messages) {
+    messagesBox.innerHTML = "";
+
+    if (!messages.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+
+        const title = document.createElement("strong");
+        title.textContent = "Welcome to Kulzzy Radio";
+
+        const description = document.createElement("span");
+        description.textContent = "Send us a message. Our team will respond here.";
+
+        empty.append(title, description);
+        messagesBox.appendChild(empty);
+        return;
     }
 
-    if (message.text) {
-      const t = document.createElement("div");
-      t.className = "messageText";
-      t.textContent = message.text;
-      bubble.appendChild(t);
+    messages.forEach(message => {
+        const isMine = message.sender_role === "customer";
+
+        const row = document.createElement("div");
+        row.className = "message-row " + (isMine ? "mine" : "theirs");
+
+        const bubble = document.createElement("div");
+        bubble.className = "message-bubble";
+
+        if (!isMine) {
+            const sender = document.createElement("div");
+            sender.className = "message-sender";
+            sender.textContent = "KULZZY RADIO";
+            bubble.appendChild(sender);
+
+            if (!message.recipient_id) {
+                const broadcast = document.createElement("div");
+                broadcast.className = "broadcast-label";
+                broadcast.textContent = "OFFICIAL BROADCAST";
+                bubble.appendChild(broadcast);
+            }
+        }
+
+        const text = message.content || "";
+
+        if (text) {
+            const content = document.createElement("div");
+            content.className = "message-content";
+            content.textContent = text;
+            bubble.appendChild(content);
+        }
+
+        if (message.media_url) {
+            const mediaType = message.message_type;
+
+            if (mediaType === "image") {
+                const image = document.createElement("img");
+                image.className = "message-media";
+                image.src = message.media_url;
+                image.alt = "Shared image";
+                image.loading = "lazy";
+                image.addEventListener("click", () => {
+                    window.open(message.media_url, "_blank", "noopener");
+                });
+                bubble.appendChild(image);
+
+            } else if (mediaType === "video") {
+                const video = document.createElement("video");
+                video.className = "message-media";
+                video.src = message.media_url;
+                video.controls = true;
+                video.playsInline = true;
+                video.preload = "metadata";
+                bubble.appendChild(video);
+
+            } else if (mediaType === "audio") {
+                const audio = document.createElement("audio");
+                audio.className = "message-media audio-player";
+                audio.src = message.media_url;
+                audio.controls = true;
+                audio.preload = "metadata";
+                bubble.appendChild(audio);
+            }
+        }
+
+        const time = document.createElement("div");
+        time.className = "message-time";
+        time.textContent = formatMessageTime(message.created_at);
+        bubble.appendChild(time);
+
+        row.appendChild(bubble);
+        messagesBox.appendChild(row);
+    });
+}
+
+function formatMessageTime(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+        day: "numeric",
+        month: "short"
+    });
+}
+
+function scrollToBottom() {
+    requestAnimationFrame(() => {
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+    });
+}
+
+/* CLOUDINARY UPLOAD */
+
+async function uploadMedia(file) {
+    if (!file) throw new Error("No file selected.");
+
+    const sign = await apiFetch("/api/media/sign", {
+        method: "POST",
+        body: JSON.stringify({})
+    });
+
+    if (
+        !sign.uploadUrl ||
+        !sign.apiKey ||
+        !sign.signature ||
+        !sign.timestamp ||
+        !sign.folder
+    ) {
+        throw new Error("Cloudinary upload settings are incomplete.");
     }
 
-    if (message.mediaUrl && message.type === "image") {
-      const el = document.createElement("img");
-      el.src = message.mediaUrl;
-      el.alt = "Image";
-      el.loading = "lazy";
+    const form = new FormData();
 
-      el.addEventListener("click", () => {
-        window.open(message.mediaUrl, "_blank", "noopener");
-      });
+    form.append("file", file);
+    form.append("api_key", sign.apiKey);
+    form.append("timestamp", String(sign.timestamp));
+    form.append("folder", sign.folder);
+    form.append("signature", sign.signature);
 
-      bubble.appendChild(el);
+    let response;
+
+    try {
+        response = await fetch(sign.uploadUrl, {
+            method: "POST",
+            body: form
+        });
+    } catch (error) {
+        throw new Error("Media upload failed. Please check your connection.");
     }
 
-    if (message.mediaUrl && message.type === "video") {
-      const el = document.createElement("video");
-      el.src = message.mediaUrl;
-      el.controls = true;
-      el.preload = "metadata";
-      bubble.appendChild(el);
+    const result = await response.json();
+
+    if (!response.ok || !result.secure_url) {
+        throw new Error(
+            result.error?.message || "Cloudinary could not upload this file."
+        );
     }
 
-    if (message.mediaUrl && message.type === "audio") {
-      const el = document.createElement("audio");
-      el.src = message.mediaUrl;
-      el.controls = true;
-      el.preload = "metadata";
-      bubble.appendChild(el);
-    }
+    return result.secure_url;
+}
 
-    const time = document.createElement("div");
-    time.className = "messageTime";
-    time.textContent = formatTime(message.timestamp);
-    bubble.appendChild(time);
+/* SEND MESSAGE */
 
-    row.appendChild(bubble);
-    messagesBox.appendChild(row);
-  });
+function determineFileType(file) {
+    if (!file) return "text";
 
-  requestAnimationFrame(() => {
-    if (forceScroll || wasNearBottom) {
-      messagesBox.scrollTop = messagesBox.scrollHeight;
-    }
-  });
+    if (file.type.startsWith("image/")) return "image";
+    if (file.type.startsWith("video/")) return "video";
+
+    return "file";
 }
 
 async function sendMessage() {
-  if (!currentUser) return;
-
-  if (mediaRecorder) {
-    await stopRecording();
-    return;
-  }
-
-  const text = messageInput.value.trim();
-  if (!text && !selectedFile) return;
-
-  sendBtn.disabled = true;
-
-  try {
-    let mediaUrl = null;
-    let type = "text";
-
-    if (selectedFile) {
-      type = getMediaType(selectedFile.type);
-      mediaUrl = await uploadMedia(selectedFile);
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording();
+        return;
     }
 
-    const { error } = await db.from("chat_messages").insert({
-      sender_id: currentUser.userId,
-      recipient_id: null,
-      sender_role: "customer",
-      message_type: type,
-      text_content: text,
-      media_url: mediaUrl
-    });
+    if (isSending) return;
 
-    if (error) throw error;
+    const content = messageInput.value.trim();
+    const file = selectedFile;
 
-    messageInput.value = "";
-    messageInput.style.height = "43px";
+    if (!content && !file) {
+        return;
+    }
 
-    clearSelectedFile();
-    updateComposerHeight();
+    if (file && file.size > MAX_FILE_SIZE) {
+        showToast("File is larger than 50MB.");
+        return;
+    }
 
-    lastRenderedSignature = "";
-    await loadMessages(true);
+    isSending = true;
+    sendBtn.disabled = true;
+    sendBtn.textContent = "…";
 
-  } catch (error) {
-    console.error(error);
-    showToast(error.message || "Message could not be sent.");
-  } finally {
-    sendBtn.disabled = false;
-  }
-}
+    try {
+        let mediaUrl = null;
+        let messageType = "text";
 
-function clearSelectedFile() {
-  selectedFile = null;
-  fileInput.value = "";
-  previewName.textContent = "";
-  attachPreview.classList.remove("active");
-  updateComposerHeight();
-}
+        if (file) {
+            messageType = determineFileType(file);
 
-async function uploadMedia(file) {
-  const safeName =
-    file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "upload";
+            if (messageType === "file") {
+                throw new Error("Please select an image or video.");
+            }
 
-  const path =
-    `${currentUser.userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
+            showToast("Uploading your attachment...", 10000);
+            mediaUrl = await uploadMedia(file);
+        }
 
-  const { error } = await db.storage
-    .from(MEDIA_BUCKET)
-    .upload(path, file, {
-      cacheControl: "3600",
-      upsert: false,
-      contentType: file.type || undefined
-    });
-
-  if (error) throw error;
-
-  const { data } = db.storage.from(MEDIA_BUCKET).getPublicUrl(path);
-
-  if (!data || !data.publicUrl) {
-    throw new Error("Could not create media URL.");
-  }
-
-  return data.publicUrl;
-}
-
-function getMediaType(mime) {
-  mime = String(mime || "").toLowerCase();
-
-  if (mime.startsWith("image/")) return "image";
-  if (mime.startsWith("video/")) return "video";
-  if (mime.startsWith("audio/")) return "audio";
-
-  return "text";
-}
-
-async function toggleRecording() {
-  if (mediaRecorder) {
-    await stopRecording();
-    return;
-  }
-
-  if (!navigator.mediaDevices?.getUserMedia ||
-      typeof MediaRecorder === "undefined") {
-    showToast("Voice recording is not supported in this browser.");
-    return;
-  }
-
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    recordedChunks = [];
-
-    const choices = [
-      "audio/webm;codecs=opus",
-      "audio/webm",
-      "audio/mp4",
-      "audio/ogg;codecs=opus"
-    ];
-
-    const mimeType = choices.find(t => MediaRecorder.isTypeSupported(t)) || "";
-
-    mediaRecorder = mimeType
-      ? new MediaRecorder(stream, { mimeType })
-      : new MediaRecorder(stream);
-
-    mediaRecorder.ondataavailable = e => {
-      if (e.data && e.data.size) recordedChunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = async () => {
-      stream.getTracks().forEach(t => t.stop());
-
-      const blob = new Blob(recordedChunks, {
-        type: mimeType || "audio/webm"
-      });
-
-      mediaRecorder = null;
-      recordingBar.classList.remove("active");
-
-      clearInterval(recordingTimer);
-      recordTime.textContent = "0:00";
-      voiceBtn.textContent = "🎤";
-
-      if (!blob.size) return;
-
-      sendBtn.disabled = true;
-
-      try {
-        const ext = blob.type.includes("mp4")
-          ? "mp4"
-          : blob.type.includes("ogg") ? "ogg" : "webm";
-
-        const file = new File(
-          [blob],
-          `voice-note-${Date.now()}.${ext}`,
-          { type: blob.type }
-        );
-
-        const url = await uploadMedia(file);
-
-        const { error } = await db.from("chat_messages").insert({
-          sender_id: currentUser.userId,
-          recipient_id: null,
-          sender_role: "customer",
-          message_type: "audio",
-          text_content: "",
-          media_url: url
+        await apiFetch("/api/messages", {
+            method: "POST",
+            body: JSON.stringify({
+                messageType: messageType,
+                content: content,
+                mediaUrl: mediaUrl
+            })
         });
 
-        if (error) throw error;
+        messageInput.value = "";
+        messageInput.style.height = "43px";
 
-        lastRenderedSignature = "";
+        clearAttachment();
+
         await loadMessages(true);
 
-      } catch (error) {
-        console.error(error);
-        showToast(error.message || "Voice note could not be sent.");
-      } finally {
+    } catch (error) {
+        showToast(error.message || "Message could not be sent.", 5000);
+    } finally {
+        isSending = false;
         sendBtn.disabled = false;
-      }
-    };
-
-    mediaRecorder.start();
-    recordingStartedAt = Date.now();
-    recordingBar.classList.add("active");
-    voiceBtn.textContent = "■";
-
-    recordingTimer = setInterval(updateRecordingTime, 500);
-
-  } catch (error) {
-    console.error(error);
-    showToast("Microphone permission was denied or unavailable.");
-  }
+        sendBtn.textContent = "➤";
+    }
 }
 
-async function stopRecording() {
-  if (mediaRecorder && mediaRecorder.state !== "inactive") {
-    mediaRecorder.stop();
-  }
+/* ATTACHMENT CONTROLS */
 
-  voiceBtn.textContent = "🎤";
+attachBtn.addEventListener("click", () => {
+    fileInput.click();
+});
+
+fileInput.addEventListener("change", () => {
+    const file = fileInput.files && fileInput.files[0];
+
+    if (!file) return;
+
+    if (
+        !file.type.startsWith("image/") &&
+        !file.type.startsWith("video/")
+    ) {
+        showToast("Please select an image or video.");
+        fileInput.value = "";
+        return;
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        showToast("File is larger than 50MB.");
+        fileInput.value = "";
+        return;
+    }
+
+    selectedFile = file;
+
+    attachName.textContent = file.name;
+    attachPreview.style.display = "flex";
+});
+
+function clearAttachment() {
+    selectedFile = null;
+    fileInput.value = "";
+    attachPreview.style.display = "none";
+    attachName.textContent = "";
 }
 
-function updateRecordingTime() {
-  const s = Math.floor((Date.now() - recordingStartedAt) / 1000);
+removeAttachment.addEventListener("click", clearAttachment);
 
-  recordTime.textContent =
-    Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+/* VOICE RECORDING */
+
+async function startRecording() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Voice recording is not supported by this browser.");
+        return;
+    }
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        recordedChunks = [];
+
+        let mimeType = "";
+
+        if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
+            mimeType = "audio/webm;codecs=opus";
+        } else if (MediaRecorder.isTypeSupported("audio/webm")) {
+            mimeType = "audio/webm";
+        }
+
+        mediaRecorder = new MediaRecorder(
+            stream,
+            mimeType ? {mimeType} : undefined
+        );
+
+        mediaRecorder.ondataavailable = event => {
+            if (event.data && event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
+        };
+
+        mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach(track => track.stop());
+
+            const blob = new Blob(recordedChunks, {
+                type: mediaRecorder.mimeType || "audio/webm"
+            });
+
+            if (!blob.size) {
+                showToast("No voice recording was captured.");
+                resetRecordingUI();
+                return;
+            }
+
+            const extension = blob.type.includes("mp4") ? "m4a" : "webm";
+
+            const audioFile = new File(
+                [blob],
+                "kulzzy-voice-note-" + Date.now() + "." + extension,
+                {type: blob.type}
+            );
+
+            await sendVoiceNote(audioFile);
+            resetRecordingUI();
+        };
+
+        mediaRecorder.start();
+
+        recordingStartedAt = Date.now();
+        recordingBar.style.display = "block";
+        voiceBtn.textContent = "■";
+        voiceBtn.style.color = "#ff9999";
+
+        updateRecordingTimer();
+
+        recordingTimerInterval = setInterval(updateRecordingTimer, 1000);
+
+        showToast("Recording started. Tap the microphone again to send.");
+
+    } catch (error) {
+        showToast("Microphone permission is required for voice notes.");
+    }
 }
 
-function formatTime(timestamp) {
-  const d = new Date(Number(timestamp));
+function updateRecordingTimer() {
+    const seconds = Math.floor((Date.now() - recordingStartedAt) / 1000);
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
 
-  return isNaN(d.getTime())
-    ? ""
-    : d.toLocaleTimeString([], {
-        hour: "numeric",
-        minute: "2-digit"
-      });
+    recordingTimer.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(remaining).padStart(2, "0");
 }
 
-function showToast(message) {
-  toast.textContent = message;
-  toast.style.display = "block";
-
-  clearTimeout(toastTimer);
-
-  toastTimer = setTimeout(() => {
-    toast.style.display = "none";
-  }, 3500);
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+    }
 }
-</script></body>
+
+function resetRecordingUI() {
+    clearInterval(recordingTimerInterval);
+    recordingBar.style.display = "none";
+    recordingTimer.textContent = "00:00";
+    voiceBtn.textContent = "🎙";
+    voiceBtn.style.color = "";
+    mediaRecorder = null;
+    recordedChunks = [];
+}
+
+async function sendVoiceNote(file) {
+    if (file.size > MAX_FILE_SIZE) {
+        showToast("Voice recording is too large.");
+        return;
+    }
+
+    voiceBtn.disabled = true;
+
+    try {
+        showToast("Uploading voice note...", 10000);
+
+        const mediaUrl = await uploadMedia(file);
+
+        await apiFetch("/api/messages", {
+            method: "POST",
+            body: JSON.stringify({
+                messageType: "audio",
+                content: "",
+                mediaUrl: mediaUrl
+            })
+        });
+
+        await loadMessages(true);
+        showToast("Voice note sent.");
+
+    } catch (error) {
+        showToast(error.message || "Voice note could not be sent.", 5000);
+    } finally {
+        voiceBtn.disabled = false;
+    }
+}
+
+/* BUTTON EVENTS */
+
+startBtn.addEventListener("click", startChat);
+
+nameInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        startChat();
+    }
+});
+
+sendBtn.addEventListener("click", sendMessage);
+
+messageInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+    }
+});
+
+messageInput.addEventListener("input", () => {
+    messageInput.style.height = "43px";
+    messageInput.style.height =
+        Math.min(messageInput.scrollHeight, 110) + "px";
+});
+
+voiceBtn.addEventListener("click", () => {
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+        stopRecording();
+    } else {
+        startRecording();
+    }
+});
+
+refreshBtn.addEventListener("click", async () => {
+    refreshBtn.textContent = "…";
+    await loadMessages(true);
+    refreshBtn.textContent = "↻";
+    showToast("Chat refreshed.");
+});
+
+/* START */
+
+restoreSession();
+
+</script>
+</body>
 </html>
